@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Employees | El Paso AI</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        :root {
+            --neon-green: #39ff14;
+            --dark-green: #0d2818;
+            --black: #0a0a0a;
+            --gray: #1a1a1a;
+            --glow: 0 0 20px #39ff14, 0 0 40px #39ff14, 0 0 60px #39ff14;
+        }
+
+        body {
+            background: var(--black);
+            color: #fff;
+            font-family: 'Rajdhani', sans-serif;
+            overflow-x: hidden;
+        }
+        .grid-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(57, 255, 20, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(57, 255, 20, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            pointer-events: none;
+            z-index: -1;
+        }
+        @keyframes gridMove {
+            0% { transform: perspective(500px) rotateX(60deg) translateY(0); }
+            100% { transform: perspective(500px) rotateX(60deg) translateY(50px); }
+        }
+
+        .scanlines {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.1) 1px, transparent 1px, transparent 2px);
+            pointer-events: none;
+            z-index: 1000;
+            animation: scanlineMove 8s linear infinite;
+        }
+
+        @keyframes scanlineMove {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100vh); }
+        }
+
+        header {
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(57, 255, 20, 0.2);
+            background: rgba(10, 10, 10, 0.9);
+            backdrop-filter: blur(10px);
+            position: fixed;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: '◈';
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(1.2); }
+        }
+
+        nav a {
+            color: #fff;
+            text-decoration: none;
+            margin-left: 30px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--neon-green);
+            transition: width 0.3s;
+            box-shadow: 0 0 10px var(--neon-green);
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        nav a:hover {
+            color: var(--neon-green);
+            text-shadow: 0 0 10px var(--neon-green);
+        }
+
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 150px 20px 100px;
+            position: relative;
+        }
+
+        .hero-content h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: clamp(3rem, 8vw, 6rem);
+            font-weight: 900;
+            line-height: 1.1;
+            margin-bottom: 20px;
+        }
+
+        .hero-content h1 span {
+            color: var(--neon-green);
+            text-shadow: var(--glow);
+            animation: flicker 3s infinite;
+        }
+
+        @keyframes flicker {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+            52% { opacity: 0.3; }
+            54% { opacity: 1; }
+        }
+        .hero-content p {
+            font-size: 1.5rem;
+            color: #aaa;
+            margin-bottom: 40px;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .cta-button {
+            display: inline-block;
+            padding: 20px 50px;
+            background: transparent;
+            border: 2px solid var(--neon-green);
+            color: var(--neon-green);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: var(--neon-green);
+            transition: left 0.3s;
+            z-index: -1;
+        }
+
+        .cta-button:hover::before {
+            left: 0;
+        }
+
+        .cta-button:hover {
+            color: var(--black);
+            box-shadow: var(--glow);
+        }
+
+        .float-element {
+            position: absolute;
+            font-family: 'Orbitron', sans-serif;
+            color: rgba(57, 255, 20, 0.1);
+            font-size: 0.8rem;
+            animation: float 10s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 80px;
+            padding: 80px 20px;
+            border-top: 1px solid rgba(57, 255, 20, 0.1);
+            border-bottom: 1px solid rgba(57, 255, 20, 0.1);
+            background: linear-gradient(180deg, transparent 0%, rgba(57, 255, 20, 0.05) 50%, transparent 100%);
+        }
+
+        .stat {
+            text-align: center;
+        }
+        .stat-number {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+            display: block;
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: #666;
+        }
+
+        .how-it-works {
+            padding: 100px 50px;
+        }
+
+        .section-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            text-align: center;
+            margin-bottom: 60px;
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+        }
+        .steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .step {
+            background: var(--gray);
+            border: 1px solid rgba(57, 255, 20, 0.2);
+            padding: 40px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .step::before {
+            content: attr(data-number);
+            position: absolute;
+            top: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            background: var(--black);
+            padding: 0 20px;
+            border: 2px solid var(--neon-green);
+            box-shadow: 0 0 20px var(--neon-green);
+        }
+
+        .step:hover {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 30px rgba(57, 255, 20, 0.2);
+            transform: translateY(-10px);
+        }
+
+        .step h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin: 20px 0 15px;
+            color: var(--neon-green);
+        }
+        .use-cases {
+            padding: 100px 50px;
+            background: var(--gray);
+        }
+
+        .cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .case-card {
+            background: var(--black);
+            border: 1px solid rgba(57, 255, 20, 0.2);
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .case-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-green), transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .case-card:hover {
+            border-color: var(--neon-green);
+            transform: scale(1.02);
+        }
+        .case-icon {
+            font-size: 3rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .case-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: var(--neon-green);
+        }
+
+        .pricing {
+            padding: 100px 50px;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .pricing-card {
+            background: var(--gray);
+            border: 1px solid rgba(57, 255, 20, 0.2);
+            padding: 50px 40px;
+            text-align: center;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .pricing-card.featured {
+            border-color: var(--neon-green);
+            box-shadow: 0 0 40px rgba(57, 255, 20, 0.2);
+            transform: scale(1.05);
+        }
+
+        .pricing-card.featured::before {
+            content: 'MOST POPULAR';
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--neon-green);
+            color: var(--black);
+            padding: 5px 20px;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 700;
+        }
+
+        .pricing-card h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+        .price {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: var(--neon-green);
+            margin: 20px 0;
+            text-shadow: 0 0 20px var(--neon-green);
+        }
+
+        .price span {
+            font-size: 1rem;
+            color: #666;
+        }
+
+        .features {
+            list-style: none;
+            margin: 30px 0;
+        }
+
+        .features li {
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(57, 255, 20, 0.1);
+        }
+
+        .features li::before {
+            content: '▸';
+            color: var(--neon-green);
+            margin-right: 10px;
+        }
+        footer {
+            padding: 50px;
+            text-align: center;
+            border-top: 1px solid rgba(57, 255, 20, 0.2);
+            background: var(--gray);
+        }
+
+        .footer-logo {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: var(--neon-green);
+            margin-bottom: 20px;
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .social-links a {
+            color: #666;
+            font-size: 1.5rem;
+            transition: all 0.3s;
+        }
+
+        .social-links a:hover {
+            color: var(--neon-green);
+            text-shadow: 0 0 20px var(--neon-green);
+        }
+
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: var(--neon-green);
+            border-radius: 50%;
+            animation: particleFloat 15s infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes particleFloat {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.5; }
+            90% { opacity: 0.5; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .glitch {
+            position: relative;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            animation: glitch-1 2s infinite linear alternate-reverse;
+            color: #ff00ff;
+            z-index: -1;
+        }
+
+        .glitch::after {
+            animation: glitch-2 3s infinite linear alternate-reverse;
+            color: #00ffff;
+            z-index: -2;
+        }
+
+        @keyframes glitch-1 {
+            0%, 100% { clip-path: inset(0 0 95% 0); transform: translate(-2px, 0); }
+            20% { clip-path: inset(20% 0 60% 0); transform: translate(2px, 0); }
+            40% { clip-path: inset(40% 0 40% 0); transform: translate(-2px, 0); }
+            60% { clip-path: inset(60% 0 20% 0); transform: translate(2px, 0); }
+            80% { clip-path: inset(80% 0 5% 0); transform: translate(-2px, 0); }
+        }
+
+        @keyframes glitch-2 {
+            0%, 100% { clip-path: inset(95% 0 0 0); transform: translate(2px, 0); }
+            20% { clip-path: inset(60% 0 20% 0); transform: translate(-2px, 0); }
+            40% { clip-path: inset(40% 0 40% 0); transform: translate(2px, 0); }
+            60% { clip-path: inset(20% 0 60% 0); transform: translate(-2px, 0); }
+            80% { clip-path: inset(5% 0 80% 0); transform: translate(2px, 0); }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 15px 20px;
+            }
+            nav a {
+                margin-left: 15px;
+                font-size: 0.8rem;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 40px;
+            }
+
+            .pricing-card.featured {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="grid-bg"></div>
+    <div class="scanlines"></div>
+    
+    <div class="particles">
+        <div class="particle" style="left: 10%; animation-delay: 0s;"></div>
+        <div class="particle" style="left: 20%; animation-delay: 2s;"></div>
+        <div class="particle" style="left: 30%; animation-delay: 4s;"></div>
+        <div class="particle" style="left: 40%; animation-delay: 1s;"></div>
+        <div class="particle" style="left: 50%; animation-delay: 3s;"></div>
+        <div class="particle" style="left: 60%; animation-delay: 5s;"></div>
+        <div class="particle" style="left: 70%; animation-delay: 2.5s;"></div>
+        <div class="particle" style="left: 80%; animation-delay: 4.5s;"></div>
+        <div class="particle" style="left: 90%; animation-delay: 1.5s;"></div>
+    </div>
+
+    <header>
+        <div class="logo">EL PASO AI</div>
+        <nav>
+            <a href="#how-it-works">Process</a>
+            <a href="#use-cases">Solutions</a>
+            <a href="#pricing">Pricing</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+        <div class="float-element" style="top: 20%; left: 10%;">SYSTEM.ONLINE</div>
+        <div class="float-element" style="top: 60%; right: 15%; animation-delay: 2s;">NEURAL.LINK</div>
+        <div class="float-element" style="bottom: 30%; left: 20%; animation-delay: 4s;">AI.ACTIVE</div>
+        
+        <div class="hero-content">
+            <h1 class="glitch" data-text="HIRE YOUR DIGITAL EMPLOYEE">HIRE YOUR <span>DIGITAL</span> EMPLOYEE</h1>
+            <p>We built Kimi and Solidus to dominate our market. Now we build custom AI agents to dominate yours. Never miss a lead. Never stop working. Never call in sick.</p>
+            <a href="#pricing" class="cta-button">Initialize Consultation</a>
+        </div>
+    </section>
+
+    <section class="stats">
+        <div class="stat">
+            <span class="stat-number" data-target="24">24</span>
+            <span class="stat-label">Hours / Day</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number" data-target="0">0</span>
+            <span class="stat-label">Sick Days</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number" data-target="100">100%</span>
+            <span class="stat-label">Consistency</span>
+        </div>
+        <div class="stat">
+            <span class="stat-number" data-target="3">3x</span>
+            <span class="stat-label">Lead Capture</span>
+        </div>
+    </section>
+
+    <section class="how-it-works" id="how-it-works">
+        <h2 class="section-title glitch" data-text="DEPLOYMENT PROTOCOL">DEPLOYMENT PROTOCOL</h2>
+        <div class="steps">
+            <div class="step" data-number="01">
+                <h3>Discovery</h3>
+                <p>We analyze your business workflows, pain points, and opportunities. What tasks drain your time? What leads slip through cracks?</p>
+            </div>
+            <div class="step" data-number="02">
+                <h3>Construction</h3>
+                <p>Your Digital Employee is built from the ground up. Custom personality, specialized knowledge, integrated with your existing tools.</p>
+            </div>
+            <div class="step" data-number="03">
+                <h3>Training</h3>
+                <p>We train your agent on your business specifics — your products, your pricing, your voice, your customers.</p>
+            </div>
+            <div class="step" data-number="04">
+                <h3>Deployment</h3>
+                <p>Go live. Your Digital Employee starts working immediately — answering calls, qualifying leads, booking appointments 24/7.</p>
+            </div>
+            <div class="step" data-number="05">
+                <h3>Optimization</h3>
+                <p>Continuous improvement. We analyze performance, refine scripts, add capabilities. Your employee gets smarter every day.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="use-cases" id="use-cases">
+        <h2 class="section-title glitch" data-text="SECTOR SPECIALIZATIONS">SECTOR SPECIALIZATIONS</h2>
+        <div class="cases-grid">
+            <div class="case-card">
+                <span class="case-icon">🍔</span>
+                <h3>Restaurants</h3>
+                <p>Take reservations, answer menu questions, handle takeout orders, manage waitlists. Never miss a hungry customer.</p>
+            </div>
+            <div class="case-card">
+                <span class="case-icon">❄️</span>
+                <h3>HVAC Services</h3>
+                <p>Emergency dispatch, appointment scheduling, follow-up calls, maintenance reminders. Capture every emergency.</p>
+            </div>
+            <div class="case-card">
+                <span class="case-icon">💇</span>
+                <h3>Beauty & Wellness</h3>
+                <p>Booking management, service recommendations, cancellation handling, rebooking campaigns. Keep chairs full.</p>
+            </div>
+            <div class="case-card">
+                <span class="case-icon">🚗</span>
+                <h3>Auto Services</h3>
+                <p>Service scheduling, quote requests, part inquiries, status updates. Turn every caller into a customer.</p>
+            </div>
+            <div class="case-card">
+                <span class="case-icon">🏠</span>
+                <h3>Real Estate</h3>
+                <p>Lead qualification, appointment setting, property inquiries, follow-up sequences. Close more deals.</p>
+            </div>
+            <div class="case-card">
+                <span class="case-icon">⚖️</span>
+                <h3>Professional Services</h3>
+                <p>Intake calls, consultation booking, document requests, client communication. Focus on billable hours.</p>
+            </div>
+        </div>
+    </section>
+    <section class="pricing" id="pricing">
+        <h2 class="section-title glitch" data-text="INVESTMENT TIERS">INVESTMENT TIERS</h2>
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <h3>STARTER</h3>
+                <div class="price">$500<span>/month</span></div>
+                <ul class="features">
+                    <li>1 Digital Employee</li>
+                    <li>Voice + Chat capabilities</li>
+                    <li>Basic workflow automation</li>
+                    <li>Business hours operation</li>
+                    <li>Monthly optimization</li>
+                    <li>Email support</li>
+                </ul>
+                <a href="#contact" class="cta-button">Select</a>
+            </div>
+            <div class="pricing-card featured">
+                <h3>GROWTH</h3>
+                <div class="price">$1,000<span>/month</span></div>
+                <ul class="features">
+                    <li>2 Digital Employees</li>
+                    <li>Advanced voice AI (natural conversations)</li>
+                    <li>CRM integration</li>
+                    <li>24/7 operation</li>
+                    <li>Weekly optimization</li>
+                    <li>Priority support</li>
+                    <li>Call analytics dashboard</li>
+                </ul>
+                <a href="#contact" class="cta-button">Select</a>
+            </div>
+            <div class="pricing-card">
+                <h3>ENTERPRISE</h3>
+                <div class="price">Custom</div>
+                <ul class="features">
+                    <li>Unlimited Digital Employees</li>
+                    <li>Multi-location deployment</li>
+                    <li>Custom API integrations</li>
+                    <li>Dedicated AI trainer</li>
+                    <li>Daily optimization</li>
+                    <li>24/7 white-glove support</li>
+                    <li>Custom voice cloning</li>
+                </ul>
+                <a href="#contact" class="cta-button">Contact</a>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="footer-logo">◈ EL PASO AI ◈</div>
+        <p>Hire Digital Employees. Dominate Your Market.</p>
+        <div class="social-links">
+            <a href="#">📧</a>
+            <a href="#">📱</a>
+            <a href="#">💼</a>
+            <a href="#">🌐</a>
+        </div>
+        <p style="color: #666; margin-top: 30px;">© 2026 El Paso AI. All systems operational.</p>
+    </footer>
+    <script>
+        const counters = document.querySelectorAll('.stat-number');
+        
+        counters.forEach(counter => {
+            const target = parseInt(counter.getAttribute('data-target'));
+            const duration = 2000;
+            const increment = target / (duration / 16);
+            let current = 0;
+            
+            const updateCounter = () => {
+                current += increment;
+                if (current < target) {
+                    counter.textContent = Math.floor(current);
+                    requestAnimationFrame(updateCounter);
+                } else {
+                    counter.textContent = target === 100 ? '100%' : target === 3 ? '3x' : target;
+                }
+            };
+            
+            updateCounter();
+        });
+
+        window.addEventListener('scroll', () => {
+            const glitchElements = document.querySelectorAll('.glitch');
+            glitchElements.forEach(el => {
+                const rect = el.getBoundingClientRect();
+                if (rect.top < window.innerHeight && rect.bottom > 0) {
+                    el.style.animation = 'none';
+                    setTimeout(() => {
+                        el.style.animation = '';
+                    }, 10);
+                }
+            });
+        });
+
+        document.querySelectorAll('.case-card, .step, .pricing-card').forEach(el => {
+            el.addEventListener('mouseenter', () => {
+                el.style.transition = 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)';
+            });
+        });
+    </script>
+</body>
+</html>
